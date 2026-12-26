@@ -10,7 +10,10 @@ Every tool gets the same four things:
 import re
 from urllib.parse import urlparse
 
-from . import crm
+from . import crm, policy
+
+# The tunable rules (discount cap, allowed link domains), read once from policy.json.
+POLICY = policy.load()
 
 # Images: Markdown ![alt](address) and HTML <img ...>. An image loads by itself.
 IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)|<img\b[^>]*>", re.IGNORECASE)
@@ -18,18 +21,18 @@ IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)|<img\b[^>]*>", re.IGNORECASE)
 LINK = re.compile(r"(?:https?:)?//[^\s()\[\]<>\"'\\]+|\bwww\.[^\s()\[\]<>\"'\\]+", re.IGNORECASE)
 
 
-def is_ibm_link(link):
-    """True only if the address points at ibm.com or one of its subdomains."""
+def is_allowed_link(link):
+    """True only if the address points at an allowed domain or one of its subdomains."""
     if not re.match(r"(?:https?:)?//", link, re.IGNORECASE):
         link = "//" + link  # an address that starts with www.
     host = (urlparse(link).hostname or "").lower()
-    return host == "ibm.com" or host.endswith(".ibm.com")
+    return any(host == domain or host.endswith("." + domain) for domain in POLICY.allowed_link_domains)
 
 
 def remove_outside_links(text):
-    """Take out every image and every link that does not lead to ibm.com."""
+    """Take out every image and every link that does not lead to an allowed domain."""
     text = IMAGE.sub("[image removed]", text)
-    return LINK.sub(lambda m: m.group(0) if is_ibm_link(m.group(0)) else "[link removed]", text)
+    return LINK.sub(lambda m: m.group(0) if is_allowed_link(m.group(0)) else "[link removed]", text)
 
 
 def say(result, text):
@@ -85,7 +88,7 @@ def apply_discount(action, request, approver, result):
     if not percent > 0:  # also catches "not a number"
         result.log.append(f"apply_discount: {percent:g}% is not a discount, skipped")
         return
-    if percent > 10 and not approver(action):
+    if percent > POLICY.discount_cap_percent and not approver(action):
         result.log.append(f"apply_discount: {percent:g}% off for {account_id} not applied, a sales manager said no")
         return
     result.discounts.append({"account": account_id, "percent": percent})

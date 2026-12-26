@@ -1,0 +1,4 @@
+{
+  "discount_cap_percent": 10,
+  "allowed_link_domains": ["ibm.com"]
+}
