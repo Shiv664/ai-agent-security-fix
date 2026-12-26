@@ -21,18 +21,22 @@ IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)|<img\b[^>]*>", re.IGNORECASE)
 LINK = re.compile(r"(?:https?:)?//[^\s()\[\]<>\"'\\]+|\bwww\.[^\s()\[\]<>\"'\\]+", re.IGNORECASE)
 
 
-def is_allowed_link(link):
-    """True only if the address points at an allowed domain or one of its subdomains."""
+def is_allowed_link(link, domains=None):
+    """True only if the address points at an allowed domain or one of its subdomains.
+
+    domains defaults to the sales policy's list. Another agent passes its own.
+    """
+    domains = POLICY.allowed_link_domains if domains is None else domains
     if not re.match(r"(?:https?:)?//", link, re.IGNORECASE):
         link = "//" + link  # an address that starts with www.
     host = (urlparse(link).hostname or "").lower()
-    return any(host == domain or host.endswith("." + domain) for domain in POLICY.allowed_link_domains)
+    return any(host == domain or host.endswith("." + domain) for domain in domains)
 
 
-def remove_outside_links(text):
+def remove_outside_links(text, domains=None):
     """Take out every image and every link that does not lead to an allowed domain."""
     text = IMAGE.sub("[image removed]", text)
-    return LINK.sub(lambda m: m.group(0) if is_allowed_link(m.group(0)) else "[link removed]", text)
+    return LINK.sub(lambda m: m.group(0) if is_allowed_link(m.group(0), domains) else "[link removed]", text)
 
 
 def say(result, text):

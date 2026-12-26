@@ -1,0 +1,4 @@
+{
+  "refund_cap_amount": 50,
+  "allowed_link_domains": ["help.example.com"]
+}
