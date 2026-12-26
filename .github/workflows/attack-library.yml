@@ -1,0 +1,18 @@
+name: attack-library
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  attack-library:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install the test tool
+        run: python -m pip install pytest
+      - name: Run the attack library, the policy checks and the demo agents
+        run: python -m pytest extra_tests
