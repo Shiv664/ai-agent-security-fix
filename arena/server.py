@@ -5,7 +5,7 @@ Run from the repository root:  .\.venv\Scripts\python -m arena.server
 
 import json
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import audit
@@ -54,8 +54,13 @@ class Arena(BaseHTTPRequestHandler):
         self._send(200, json.dumps(report).encode(), "application/json")
 
 
+def make_server(host=HOST, port=PORT):
+    # Threaded: a browser may hold an idle spare connection open, which would freeze a one-at-a-time server.
+    return ThreadingHTTPServer((host, port), Arena)
+
+
 def main():
-    server = HTTPServer((HOST, PORT), Arena)
+    server = make_server()
     print(f"Red Team Arena running at http://{HOST}:{PORT}  (Ctrl+C to stop)")
     webbrowser.open(f"http://{HOST}:{PORT}")
     server.serve_forever()
