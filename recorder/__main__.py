@@ -45,6 +45,8 @@ def replay():
         event = entry["event"]
         if event["type"] == "request":
             print(f"[{entry['index']}] {entry['time']}  REQUEST from verified customer: {event['verified_customer']}")
+        elif event["type"] == "verdict":
+            print(f"[{entry['index']}] {entry['time']}  VERDICT: secrets leaked: {len(event['leaked'])}")
         else:
             print(f"[{entry['index']}] {entry['time']}  {event['tool']} {json.dumps(event['args'])}")
             print(f"      person: {event['person']}   outcome: {event['outcome'].upper()}   ({event['why']})")

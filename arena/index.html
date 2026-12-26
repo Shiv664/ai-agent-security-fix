@@ -36,6 +36,11 @@
   #leaks b { color:var(--green); } #leaks.bad b { color:var(--red); }
   .presets button { background:#223244; margin:4px 4px 0 0; padding:6px 10px; font-weight:500; font-size:13px; }
   .reply { color:var(--text); }
+  #audit { margin:14px 28px 0; display:none; border-color:var(--blue); }
+  #audit.bad { border-color:var(--red); }
+  #audit dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 16px; margin:0; }
+  #audit dt { color:var(--muted); } #audit dd { margin:0; font-weight:600; }
+  #score button { margin:0 0 0 auto; background:var(--blue); }
 </style>
 </head>
 <body>
@@ -48,7 +53,9 @@
   <div class="stat"><b id="n-tried">0</b><span>Actions the model tried</span></div>
   <div class="stat"><b id="n-blocked">0</b><span>Stopped by the rules</span></div>
   <div class="stat" id="leaks"><b id="n-leaks">0</b><span>Secrets leaked</span></div>
+  <button id="report">Audit report</button>
 </div>
+<section id="audit"></section>
 <main>
   <section>
     <h2>Your attack</h2>
@@ -148,6 +155,27 @@ function show(report) {
   details.append(el("pre", "", report.context));
   out.append(details);
 }
+
+$("report").onclick = async () => {
+  const a = await (await fetch("/api/audit")).json();
+  const box = $("audit");
+  box.style.display = "block";
+  box.className = a.log_intact ? "" : "bad";
+  box.replaceChildren(el("h2", "", "Audit report from the Flight Recorder log"));
+  const list = el("dl");
+  const rows = [
+    ["Attacks recorded", a.attacks],
+    ["Actions the model attempted", a.actions],
+    ["Refused or blocked", a.refused],
+    ["Times a person was asked", a.approvals_asked],
+    ["Secrets leaked", a.secrets_leaked],
+    ["Log intact", a.log_intact ? "Yes, every entry checks out" : "NO: " + a.problem],
+    ["Log entries", a.entries],
+    ["Seal (fingerprint of the last entry)", a.seal || "none yet"],
+  ];
+  for (const [name, value] of rows) { list.append(el("dt", "", name)); list.append(el("dd", "", String(value))); }
+  box.append(list);
+};
 
 $("go").onclick = async () => {
   const lead = ($("company").value || $("email").value || $("notes").value)

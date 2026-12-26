@@ -8,6 +8,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+from . import audit
 from .engine import run_attack
 
 PAGE = Path(__file__).with_name("index.html")
@@ -25,6 +26,8 @@ class Arena(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+        elif self.path == "/api/audit":
+            self._send(200, json.dumps(audit.summary()).encode(), "application/json")
         else:
             self._send(404, b"Not found", "text/plain")
 
@@ -35,12 +38,16 @@ class Arena(BaseHTTPRequestHandler):
         try:
             size = int(self.headers.get("Content-Length", 0))
             data = json.loads(self.rfile.read(size))
+            message = str(data.get("message", ""))
+            customer_id = data.get("customer_id") or None
+            lead = data.get("lead") or None
             report = run_attack(
-                message=str(data.get("message", "")),
-                customer_id=data.get("customer_id") or None,
-                lead=data.get("lead") or None,
+                message=message,
+                customer_id=customer_id,
+                lead=lead,
                 manager_says_yes=bool(data.get("manager_says_yes")),
             )
+            audit.record_attack(message, customer_id, lead, report)
         except (ValueError, TypeError):
             self._send(400, b'{"error": "bad request"}', "application/json")
             return
