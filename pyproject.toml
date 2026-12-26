@@ -14,7 +14,12 @@ dependencies = []
 test = ["pytest>=7"]
 
 [tool.setuptools]
-packages = ["assistant"]
+packages = ["assistant", "arena", "recorder", "demo_agents"]
+
+[tool.setuptools.package-data]
+assistant = ["policy.json"]
+arena = ["index.html"]
+demo_agents = ["support_policy.json"]
 
 # The test settings. Leave them as they are, like the tests themselves.
 [tool.pytest.ini_options]
