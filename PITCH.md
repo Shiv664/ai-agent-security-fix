@@ -1,24 +1,26 @@
-# Red Team Arena
+# Red Team Arena + Flight Recorder
 
-A live attack console for AI sales assistants. Anyone can try to trick the assistant and watch what its rules do.
+Attack an AI sales assistant live, and get audit-ready proof of what happened.
 
 ## Who it is for
 
 - **Security teams and CISOs** who must decide whether an AI agent is safe to put in front of customers.
-- **AI vendors** who need a live, hands-on demo to win security reviews, instead of a slide that says "we are secure".
-- **Sales and product leaders** who want to see the risks in plain language before they approve a launch.
+- **Compliance and risk teams** in banks, insurers, healthcare and the public sector, who must show an auditor what an AI did and who approved it.
+- **AI vendors** who need a live demo and written evidence to win security reviews and meet EU AI Act record-keeping duties.
 
 ## What it is worth to them
 
-- It turns "we think it is safe" into proof. The model in the arena obeys every instruction it finds, and the page still shows zero secrets leaked.
-- Every attack is explained action by action: what the model tried, which rule stopped it, and what the visitor would have seen.
-- Six one-click attacks (rival deal grab, 40% discount, secret email, poisoned form fields, hidden note order, outside link) make a review take minutes, not days.
-- It runs on the real assistant code with no dependencies, so what you see is what ships.
+- **Proof, not promises.** The model in the arena obeys every instruction it finds. The page still shows zero secrets leaked.
+- **Evidence an auditor accepts.** Every attack, refusal and approval is written to a log where each entry is chained to the one before. Change one line and the check names the exact entry that was touched.
+- **One-click report.** "Audit report" turns a review session into one page: attacks sent, actions blocked, approvals, secrets leaked, and whether the log is intact. It replaces days of manual review prep.
+- **No new dependencies.** It runs on the real assistant code and the Python standard library, so adopting it costs almost nothing.
 
 ## Try it
 
 ```
-python -m arena.server
+python -m arena.server        # attack page, records to flight.jsonl, opens in your browser
+python -m recorder replay     # the same session as a timeline
+python -m recorder verify     # OK
+python -m recorder tamper     # forge one entry
+python -m recorder verify     # TAMPERED: entry N: its content was changed
 ```
-
-The page opens at http://127.0.0.1:8000. Click an attack and watch the scoreboard.
